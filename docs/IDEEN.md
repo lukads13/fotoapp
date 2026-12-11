@@ -10,10 +10,9 @@
 ## Push-Backlog
 
 ### Paket 1: Grundgerüst und V1 Ansehen
-1. `feat/grundgeruest` – Android-Projekt, CI (Prüfen + Release), Selbst-Update aus GitHub Releases. *(in Arbeit)*
-2. `feat/kopplung` – Profil wählen, Kopplungscode eingeben, Token im Keystore; bei 401 zurück zur Kopplung.
-3. `feat/erreichbarkeit` – `/health` mit kurzem Timeout, Hinweis mit „Tailscale öffnen".
-4. `feat/raster` – Fotoraster mit 256-px-Vorschau, endloses Scrollen, neueste zuerst.
+1. `feat/grundgeruest` – Android-Projekt, CI (Prüfen + Release), Selbst-Update aus GitHub Releases. *(gemergt, PR #1)*
+2. `feat/kopplung` – Profil wählen, Kopplungscode eingeben, Token im Keystore; bei 401 zurück zur Kopplung; `/health` mit kurzem Timeout und Hinweis „Tailscale öffnen“. *(lokal fertig)*
+3. `feat/raster` – Fotoraster mit 256-px-Vorschau, endloses Scrollen, neueste zuerst.
 4. `feat/vollbild` – Vollbild 1280 px, Wischen, Zoom, „Original laden".
 
 ### Paket 2: V2 Sicherung und Upload
