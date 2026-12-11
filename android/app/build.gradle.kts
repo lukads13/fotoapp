@@ -22,6 +22,7 @@ android {
         versionCode = versionCodeFromCi
         versionName = "0.1.$versionCodeFromCi"
         buildConfigField("String", "UPDATE_REPO", "\"lukads13/fotoapp\"")
+        buildConfigField("String", "SERVER_URL", "\"https://heimserver.tail424033.ts.net:8006/api\"")
     }
 
     signingConfigs {
