@@ -14,7 +14,7 @@
 2. `feat/kopplung` – Profil wählen, Kopplungscode eingeben, Token im Keystore; bei 401 zurück zur Kopplung.
 3. `feat/erreichbarkeit` – `/health` mit kurzem Timeout, Hinweis mit „Tailscale öffnen".
 4. `feat/raster` – Fotoraster mit 256-px-Vorschau, endloses Scrollen, neueste zuerst.
-5. `feat/vollbild` – Vollbild 1280 px, Wischen, Zoom, „Original laden".
+4. `feat/vollbild` – Vollbild 1280 px, Wischen, Zoom, „Original laden".
 
 ### Paket 2: V2 Sicherung und Upload
 Siehe Briefing, wird nach Paket 1 aufgeteilt.
