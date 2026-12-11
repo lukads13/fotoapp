@@ -1,22 +1,30 @@
 package at.lukas.fotoapp.ui
 
 import android.app.Application
-import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.paging.LoadState
 import at.lukas.fotoapp.FotoAppKontext
 import at.lukas.fotoapp.daten.ApiFehler
 import at.lukas.fotoapp.daten.Profil
@@ -54,9 +62,13 @@ class StartViewModel(app: Application) : AndroidViewModel(app) {
             }
         }
     }
+
+    fun entkoppeln() {
+        viewModelScope.launch { k.konto.abmelden() }
+    }
 }
 
-/** Startseite nach der Kopplung. Das Fotoraster kommt in einem späteren Schritt hierher. */
+/** Startseite nach der Kopplung: Fotoraster, Vollbild und Einstellungen. */
 @Composable
 fun Startseite(
     profil: Profil,
@@ -67,17 +79,49 @@ fun Startseite(
     val v by vm.verbindung.collectAsStateWithLifecycle()
     LaunchedEffect(profil.id) { vm.pruefen() }
 
-    Column(
-        modifier = modifier.fillMaxSize().padding(24.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
-    ) {
-        Text("Fotos von ${profil.name}", style = MaterialTheme.typography.headlineMedium)
-        when (val z = v) {
-            Verbindung.Pruefe -> CircularProgressIndicator()
-            is Verbindung.Verbunden -> Text("Mit dem Heimserver verbunden.")
-            Verbindung.NichtErreichbar -> NichtErreichbarHinweis(onErneut = vm::pruefen)
-            is Verbindung.Fehler -> Text(z.text, color = MaterialTheme.colorScheme.error)
+    val fotos = fotosLaden()
+    var vollbild by rememberSaveable { mutableStateOf<Int?>(null) }
+    var einstellungen by rememberSaveable { mutableStateOf(false) }
+
+    // 401 beim Laden der Fotos: entkoppeln, die App zeigt dann die Einrichtung.
+    val ladeFehler = (fotos.loadState.refresh as? LoadState.Error)?.error
+    LaunchedEffect(ladeFehler) {
+        if (ladeFehler is ApiFehler.NichtGekoppelt) vm.entkoppeln()
+    }
+
+    vollbild?.let { start ->
+        Vollbild(fotos, start, onSchliessen = { vollbild = null })
+        return
+    }
+
+    Column(modifier = modifier.fillMaxSize()) {
+        Row(
+            Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text("Fotos von ${profil.name}", style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
+            TextButton(onClick = { einstellungen = !einstellungen }) {
+                Text(if (einstellungen) "Fertig" else "Einstellungen")
+            }
         }
-        UpdateBereich(updates)
+
+        if (einstellungen) {
+            Column(Modifier.padding(16.dp)) { UpdateBereich(updates) }
+            return@Column
+        }
+
+        when {
+            v == Verbindung.NichtErreichbar || ladeFehler is ApiFehler.NichtErreichbar ->
+                NichtErreichbarHinweis(
+                    onErneut = { vm.pruefen(); fotos.refresh() },
+                    modifier = Modifier.padding(16.dp),
+                )
+            v is Verbindung.Fehler -> Text((v as Verbindung.Fehler).text, color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(16.dp))
+            ladeFehler != null -> Text(ladeFehler.message ?: "Fehler beim Laden", color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(16.dp))
+            fotos.loadState.refresh is LoadState.Loading && fotos.itemCount == 0 ->
+                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
+            fotos.itemCount == 0 -> Text("Noch keine Fotos.", modifier = Modifier.padding(16.dp))
+            else -> FotoRaster(fotos, onOeffnen = { vollbild = it })
+        }
     }
 }

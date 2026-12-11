@@ -1,2 +1,5 @@
 - Einrichtung: Profil wählen und Handy mit dem Kopplungscode verbinden.
 - Hinweis mit Knopf „Tailscale öffnen“, wenn der Heimserver nicht erreichbar ist.
+- Fotoraster mit allen eigenen Fotos, neueste zuerst, lädt beim Scrollen nach.
+- Vollbild: wischen zum nächsten Foto, mit zwei Fingern oder Doppeltippen zoomen, „Original laden“.
+- Update-Knopf jetzt unter „Einstellungen“.
