@@ -4,8 +4,10 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
 import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.MultipartBody
 import okhttp3.OkHttpClient
 import okhttp3.Request
+import okhttp3.RequestBody
 import okhttp3.RequestBody.Companion.toRequestBody
 import okhttp3.Response
 import java.io.IOException
@@ -23,6 +25,13 @@ class FotoApi(
     private val normal = client.newBuilder()
         .connectTimeout(10, TimeUnit.SECONDS)
         .readTimeout(30, TimeUnit.SECONDS)
+        .build()
+
+    /** Großzügige Zeiten für Uploads großer Fotos über WLAN. */
+    private val hochladen = client.newBuilder()
+        .connectTimeout(15, TimeUnit.SECONDS)
+        .writeTimeout(120, TimeUnit.SECONDS)
+        .readTimeout(120, TimeUnit.SECONDS)
         .build()
 
     /** Kurzes Timeout für die Erreichbarkeitsprüfung. */
@@ -46,6 +55,20 @@ class FotoApi(
 
     suspend fun fotos(offset: Int, limit: Int): FotoSeite =
         holen(normal, anfrage("/photos?offset=$offset&limit=$limit"))
+
+    /** Für die Sicherung: liegt ein Foto mit diesem Inhalt schon auf dem Server? */
+    suspend fun existiert(sha256: String): Existiert = holen(normal, anfrage("/photos/exists?sha256=$sha256"))
+
+    /**
+     * Lädt ein Foto hoch. [inhalt] wird beim Senden gelesen (nicht komplett im Speicher).
+     * Antwort 201 = neu, 200 mit duplicate=true = war schon da.
+     */
+    suspend fun hochladen(dateiname: String, mime: String, takenAt: Long?, inhalt: RequestBody): Hochgeladen {
+        val teile = MultipartBody.Builder().setType(MultipartBody.FORM)
+            .addFormDataPart("file", dateiname, inhalt)
+        if (takenAt != null && takenAt > 0) teile.addFormDataPart("takenAt", takenAt.toString())
+        return holen(hochladen, anfrage("/photos").post(teile.build()))
+    }
 
     /** URL eines Vorschaubilds (für den Bildlader, der das Token selbst anhängt). */
     fun vorschauUrl(id: Long, groesse: Int): String = "$basisUrl/photos/$id/thumb?size=$groesse"

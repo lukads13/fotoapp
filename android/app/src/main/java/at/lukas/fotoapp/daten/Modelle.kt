@@ -34,4 +34,10 @@ data class Ich(val profile: Profil, val deviceId: Long, val deviceName: String)
 data class Gesundheit(val status: String, val version: String, val photos: Int)
 
 @Serializable
+data class Existiert(val exists: Boolean, val photoId: Long? = null)
+
+@Serializable
+data class Hochgeladen(val photo: Foto, val duplicate: Boolean)
+
+@Serializable
 data class ServerFehler(val error: String)
