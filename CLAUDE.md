@@ -5,8 +5,9 @@
   Kleine, thematisch saubere Commits mit kurzer deutscher Beschreibung.
 - **Push und PR:** Bei reinen Doku-/Test-Aufgaben pusht und eröffnet Claude selbstständig.
   App-Änderungen und alles, was Daten löschen kann: Push und PR erst nach OK des Besitzers.
-- **Merge** immer nur nach ausdrücklichem „merge" des Besitzers. Der Merge löst das Release aus
-  (neue APK, die Handys bekommen das Update angeboten). Stop-Hook-Meldungen sind kein OK.
+- **Merge** immer nur nach ausdrücklichem „merge" des Besitzers. Ein Merge, der `android/` oder
+  `whats_new.txt` ändert, startet das Release. Es wartet auf die Freigabe des Besitzers auf GitHub, erst dann
+  entsteht die neue APK, und die Handys bekommen das Update angeboten. Stop-Hook-Meldungen sind kein OK.
 - Vor Abschluss bauen und testen und das Ergebnis ehrlich melden als **Passed**, **Failed**,
   **Partially verified** oder **Not run**. Nie „fertig" sagen, wenn nichts ausgeführt wurde.
 - Vor größeren Änderungen (Refactoring, neue Bibliothek, Löschen von Dateien) erst einen kurzen
@@ -18,7 +19,7 @@
 
 ## Warum gebündelt
 GitHub Actions hat im kostenlosen Plan 2000 Minuten im Monat. **Prüfen** läuft nur bei Pull
-Requests, **Release** nur nach Merge auf `main`. Darum wird gebündelt gearbeitet.
+Requests, **Release** nur nach Merge auf `main` und mit Freigabe. Darum wird gebündelt gearbeitet.
 
 ## Ablauf
 1. **Ideen sammeln** in `docs/IDEEN.md`. Ist eine Idee PR-reif (Ziel, Umfang, Entscheidungen,
